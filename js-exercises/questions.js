@@ -55,9 +55,16 @@
  */
 
 function processData(data, callback) {
-  // Your implementation here
+  setTimeout(function() {
+    if(data.includes("error")){
+      callback(new Error("process data error"), undefined)
+    } else{
+      callback(null, data.toUpperCase())
+    }
+  }, 100)
 }
 
+const { rejects } = require("assert");
 /**
  * Exercise 2: Student File Creation with Validation in Node.js
  *
@@ -116,7 +123,23 @@ const fs = require("fs");
  * @param {Function} callback - A callback function that handles the result of the file operation.
  */
 function createStudentFile(studentName, studentInfo, callback) {
-  // Your implementation here
+ let s = studentName.split(" ")
+ s[0] = s[0].toLowerCase()
+ let filename = s.join("") + ".txt"
+ if(fs.existsSync(filename)){
+  callback(new Error('File exists'))
+ }
+ if(studentInfo.firstName + " " + studentInfo.surName !== studentName){
+  callback(new Error("Wrong Information"))
+ }
+ let content = "Name: " + studentName + "\nAge: " + studentInfo.age + "\nHobby: " + studentInfo.hobby.join(", ")
+ fs.writeFile(filename, content, function(err) {
+  if(err) {
+    callback(err)
+  } else {
+    callback(null)
+  }
+})
 }
 
 /**
@@ -154,8 +177,18 @@ function createStudentFile(studentName, studentInfo, callback) {
  */
 
 function loadUserData(userId) {
-  // Your implementation here
-}
+  return new Promise((resolve, reject) => {
+    setTimeout(() => {
+        if(userId > 0){
+          resolve({id: userId, name: 'John Doe'})
+        }
+        else{
+          reject(new Error("Invalid user ID"))
+        }
+    }, 100);
+    } 
+  )
+};
 
 /**
  * Exercise 4: Fetching Data with Async/Await
@@ -197,8 +230,18 @@ function loadUserData(userId) {
  * Write your code below:
  */
 
-async function fetchUserDetails(userId) {
-  // Your implementation here
+async function fetchUserDetails(userId){
+  const userDetails = await new Promise((resolve, reject) => {
+    setTimeout(() => {
+      if(userId > 0){
+        resolve({ id: userId, name: 'Jane Doe' })
+      } else{
+        reject(new Error('Invalid user ID'))
+      }
+      },100)
+    }
+  )
+  return userDetails
 }
 
 /**
@@ -237,7 +280,48 @@ async function fetchUserDetails(userId) {
  */
 
 function checkState(board) {
-  // Your implementation here
+
+  // Step 1: Count X and O
+  let xCount = 0;
+  let oCount = 0;
+
+  for (let i = 0; i < board.length; i++) {
+    if (board[i] === 'X') xCount++;
+    if (board[i] === 'O') oCount++;
+  }
+
+  // Step 2: Define winning combinations
+  const wins = [
+    [0,1,2], [3,4,5], [6,7,8], // rows
+    [0,3,6], [1,4,7], [2,5,8], // columns
+    [0,4,8], [2,4,6]           // diagonals
+  ];
+
+  // Step 3: Check for winner
+  for (let i = 0; i < wins.length; i++) {
+    let [a, b, c] = wins[i];
+
+    if (board[a] !== '' && board[a] === board[b] && board[b] === board[c]) {
+      return board[a] + ' wins';
+    }
+  }
+
+  // Step 4: Check if board is empty
+  if (xCount === 0 && oCount === 0) {
+    return 'X to play';
+  }
+
+  // Step 5: Check for tie
+  if (xCount + oCount === 9) {
+    return 'It is a tie';
+  }
+
+  // Step 6: Determine whose turn
+  if (xCount > oCount) {
+    return 'O to play';
+  } else {
+    return 'X to play';
+  }
 }
 
 module.exports = {
